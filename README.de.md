@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/1.0.0/logo.png" width="208" alt="Pioneer Storage Control"></p>
 
-# Pioneer Storage Control 1.1.7 · Beta
+# Pioneer Storage Control 1.1.7
 
 [English](README.md) · [Anleitung mit Bildern](docs/GUIDE.de.md) · [Änderungen](CHANGELOG.md) · [Pioneer Train Control](https://github.com/DerDoesewicht/PioneerTrainControl)
 
