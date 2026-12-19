@@ -1,13 +1,18 @@
-# Pioneer Storage Control 1.0.0 · Anleitung
+# Pioneer Storage Control 1.1.7 · Anleitung
 
 [Zur Übersicht](../README.de.md) · [English](GUIDE.md)
 
-Die Bilder zeigen die englische Oberfläche. Gruppennamen kannst du frei wählen. Zum Vergrössern auf das Bild klicken.
+**1.1.7 Beta** · Sichere vor dem Update deinen Spielstand. Installiere PST 1.1.7 auf allen Clients und dem Server. Du brauchst Satisfactory ab CL 520140, SML `^3.12.1` und [Pioneer Train Control 1.6.4](https://github.com/DerDoesewicht/PioneerTrainControl).
+
+Das Beispiel zur Mischladung zeigt PTC auf Deutsch. Die übrigen Bilder stammen aus PST 1.0.0 auf Englisch. Neuere Schaltflächen sind im Text beschrieben.
 
 - [Schnellstart](#pst-start)
 - [Lager & Gruppen](#pst-stock)
 - [Nachbestellen](#pst-rules)
+- [Containerkapazität und leere Container](#pst-capacity)
 - [Erste Zugfahrt](#pst-train)
+- [Mischladung einrichten](#pst-mixed)
+- [Wenn ein Zug mit Teilladung wartet](#pst-departure)
 - [Wartebahnhof](#pst-standby)
 - [Drei Lagerbahnhöfe](#pst-stations)
 - [Smart Splitter](#pst-splitter)
@@ -85,6 +90,28 @@ Die Bilder zeigen die englische Oberfläche. Gruppennamen kannst du frei wählen
 
 *Gruppen und Regeln zeigt Bestand, Ziel und Warnungen für Beton, Computer und Eisenprodukte.*
 
+<a name="pst-capacity"></a>
+
+## Containerkapazität und leere Container
+
+Öffne **/pst → Gruppen & Regeln → Bearbeiten**. Mit **Feste Menge** bleibt dein Ziel gleich, auch wenn du weitere Container baust. **Containerkapazität** berechnet das Ziel aus den passenden Containern derselben Gruppe. Bestehende Regeln behalten ihre feste Menge, bis du den Modus wechselst und speicherst.
+
+Wenn **Beton** 612 Stück enthält und **Beton 2** und **Beton 3** leer sind, zählt PST alle drei Container derselben Gruppe. Bei 24 + 48 + 48 Plätzen mit je 500 Stück siehst du unter **Gruppen & Regeln** ein Ziel von **60’000** und eine Nachbestellschwelle von **30’000**. Die beiden leeren Container bleiben bei 0 Stück. Deine Namen dürfen von der Sprache des Spiels abweichen. Bereits registrierte Container musst du nicht erneut erfassen.
+
+PST prüft zuerst den Inhalt und merkt sich den letzten eindeutigen Artikel. Bei noch unbekannten leeren Containern vergleicht es die Namen innerhalb der Gruppe ohne eine abschliessende Nummer nach einem Leerzeichen. Wenn die passenden Container unterschiedliche Artikel enthalten, bleibt die Zuordnung offen. Ändert sich der Name oder die Gruppe, prüft PST die automatische Zuordnung erneut.
+
+Für eine gespeicherte Regel öffne **Bearbeiten → Containerkapazität → Leere Container zuordnen**. Markiere die passenden freien Container anhand von ID, Name, Plätzen und Position. Wähle **Zurück zur Regel**, prüfe die Vorschau und klicke auf **Änderungen speichern**. Bei einer früheren Zuordnung kannst du den Artikel am leeren Container über **Bestände → Details** wechseln. Die Plattform und Container anderer Gruppen zählen nicht mit.
+
+| Beton im Lager | Bereits gebucht | Neuer Auftrag bei leerer Entladeseite |
+| ---: | ---: | --- |
+| 30’000 | 0 | Genau 50 %. Es startet kein neuer Auftrag. |
+| 29’999 | 0 | 30’001 Stück bis zum Ziel |
+| 24’429 | 1’075 | 34’496 weitere Stück bis zum Ziel |
+
+**Während der Fahrt** kannst du Ziel, Modus, Reserve und Priorität ändern. Eine bestehende Buchung bleibt erhalten, auch wenn die Lieferung das neue Ziel überschreitet. Warte mit dem Löschen der Regel oder mit einem unvereinbaren Rollenwechsel bis nach der Lieferung.
+
+Bestände auf den zugeordneten PTC-Entladeseiten decken Bedarf. Die Plattformplätze, das Dimensionale Depot und Ware auf den Bändern erhöhen die Containerkapazität nicht. Gemischte Container zählen im Kapazitätsmodus nicht mit.
+
 <a name="pst-train"></a>
 
 ## Erste Zugfahrt
@@ -105,6 +132,43 @@ Die Bilder zeigen die englische Oberfläche. Gruppennamen kannst du frei wählen
 ![Ein Zug ohne Fahrplan kann mit „Zum Zugpool“ angemeldet werden.](images/1.0.0/join-pool.png)
 
 *Ein Zug ohne Fahrplan kann mit „Zum Zugpool“ angemeldet werden.*
+
+<a name="pst-mixed"></a>
+
+## Mischladung einrichten
+
+1. Speichere in **Zentrallager** je eine Regel für Eisenplatten, Eisenstangen und Schrauben. Lege mit **Auffüllen bis** die Ziele fest. Unter der Hälfte öffnet PST einen Auftrag, der bis zum Ziel aktiv bleibt.
+2. Setze auf jedes der drei Produktionsbänder einen normalen Smart Splitter. Öffne ihn mit **Strg + Rechtsklick**, wähle **1 Lager**, **Zentrallager** und den jeweiligen Artikel. Aktiviere **Nur bei Auftrag**. Leite **Ausgang A** zum gemeinsamen Förderbandfusionator (Merger). Wähle **Band stoppen** oder einen angeschlossenen **Überlauf**. Für einen eindeutigen Weg zum Merger stelle freie Zusatzfilter auf **Zu**.
+3. Verbinde den Merger mit dem Eingang der PTC-Frachtplattform. Wähle dort **Strg + Rechtsklick → Beladen → Mehrere Regeln wählen → Aus Lagerregeln**. Markiere die drei Artikel des Zentrallagers und wähle **Beladen speichern**. PST erstellt dafür fehlende Produktionsregeln mit Reserve 0. Bei einer neuen Plattform heisst die Quellgruppe standardmässig **Produktion**. Bereits erfasste Seiten behalten ihre Stammgruppe. Eigene Quellen wählst du unter **Vorhandene Quellen**.
+4. Öffne am Ziel die PTC-Frachtplattform an derselben Wagenposition. Wähle **Entladen → Mehrere Regeln wählen**, markiere die drei Lagerregeln und bestätige mit **Entladen speichern**. Sortiere das gemischte Ausgangsband über einen separat mit **E** eingestellten Smart Splitter. Leite links Eisenplatten, in der Mitte Eisenstangen und rechts Schrauben zu ihren Containern. Wenn ein Ausgang volllaufen kann, plane einen zusätzlichen Überlauf ein.
+5. Melde einen leeren Zug unter **/pst → Züge** im Zugpool an. Ein Zug aus dem Pool kann direkt starten. Eine gemeinsame Fahrt setzt dasselbe Bahnhofspaar und dieselbe Wagenposition voraus. Unter **Züge** siehst du eine Zeile pro Artikel, bei allen drei beispielsweise **W1**.
+
+**Was passt in den Wagen?** Von 200 bestellten Eisenplatten, 90 Eisenstangen und 50 Schrauben liegen 180 Platten und 30 Stangen bereit. Der Zug kann diese zusammen mitnehmen. Für eine spätere Fahrt bleiben 20 Platten, 60 Stangen und 50 Schrauben offen.
+
+![PTC zeigt drei Ladeziele für Wagen 01 und als zweiten Halt Lager 4.](images/1.1.7/mixed-freight.webp)
+
+*Eine andere Fahrt nach Lager 4. Die Ladeziele im noch leeren Wagen sind 4’200 Kupferbleche, 1’601 Stahlrohre und 117 Stahlbetonträger. PST erstellt die Itemziele für beide Halte. Du musst sie in PTC nicht von Hand eintragen.*
+
+**Bis zu 16 Artikelarten** teilen sich die Stapelplätze eines Güterwagens. Je Plattformseite kannst du pro Artikel eine Gruppe wählen. Auf der Anfahrt prüft PST bei einem leeren Poolzug noch einmal, welche passenden Artikel hinzugekommen sind. Beim Andocken steht die Auswahl für diesen Halt fest. Tankwagen bleiben sortenrein.
+
+**Bestehende Spielstände** · Ohne Mehrfachauswahl bleiben Gruppenbetrieb und bisherige Splittereinstellungen erhalten. Bei einer bereits registrierten Seite sind beim Einstieg die passenden Gruppenregeln vorausgewählt. Nutze **Auswahl leeren** und markiere gezielt deine Artikel. Eine leer gespeicherte Auswahl pausiert die Seite. Über **Zur Gruppenautomatik** kannst du die Vorauswahl der Stammgruppe wieder erlauben. Änderungen an bereits gebuchten Plattformen müssen bis zur Lieferung warten. Vor dem Test den Spielstand sichern.
+
+<a name="pst-departure"></a>
+
+## Wenn ein Zug mit Teilladung wartet
+
+Lass den Poolzug angemeldet und die Automatik eingeschaltet. Unter **/pst → Züge** zeigt „Prüfung in … s“, wann PST die Freigabe am Ladehalt prüft. Die 30 Sekunden Spielzeit beginnen, sobald PST die Teilladung erkennt. Jedes weitere geladene Stück und das erneute Laden des Spielstands starten die Frist neu. Ein komplett leerer Zug erhält keine Freigabe für eine Teilladung.
+
+- **Transfer läuft** bedeutet, dass ein Wagen noch beladen oder entladen wird oder der Transfer noch aussteht. PST prüft erneut, sobald die Plattform wartet.
+- **PTC-Halt prüfen** erscheint, wenn die Bestätigung für den Ladehalt fehlt. PST versucht automatisch, den tatsächlichen Halt wieder mit dem gespeicherten Auftrag zu verbinden.
+- **Freigabe erneut prüfen** bedeutet, dass PTC die Abfahrt noch nicht bestätigt hat. PST versucht es nach fünf Sekunden erneut. Die Buchungen bleiben erhalten.
+- **Abfahrt angefordert** bedeutet, dass PTC die Abfahrt eingeleitet hat. Am Ziel zählt die tatsächlich entladene Menge.
+
+**Beispiel** · Der Wagen enthält 38 Stahlbetonträger. Von den ebenfalls bestellten 115 Stahlträgern liegt keiner bereit. Stahlrohre sind ein anderer Artikel. Sobald PST die Abfahrt freigeben kann, liefert der Zug die 38 Stahlbetonträger. Die fehlenden Stahlträger bleiben offen.
+
+**Fehlende Artikel prüfen** · Unter **Züge** siehst du die Menge auf der Beladeseite je gebuchtem Artikel und bis zu vier weitere Produkte mit dem Grund, warum sie fehlen. Prüfe offene Aufträge, die Reserve am Werk, die Regeln an beiden Halten und den Platz am Ziel. Nach dem Andocken neu eingetroffene Artikel kommen bei der nächsten Planung infrage.
+
+Wenn nach dem Laden des Spielstands die Bestätigung des Halts fehlt, prüft PST Zug, Ladung, Fahrplan und beide PTC-Regeln. Lass die Automatik eingeschaltet und den Fahrersitz frei. Eine manuelle Freigabe gehört nicht zum normalen Ablauf.
 
 <a name="pst-standby"></a>
 
@@ -131,6 +195,16 @@ Die Bilder zeigen die englische Oberfläche. Gruppennamen kannst du frei wählen
 
 ## Drei Lagerbahnhöfe
 
+### Ein gemeinsames Lager mit mehreren Entladestationen
+
+Erfasse an jedem Ziel die **Entladeseite** mit denselben Lagerregeln und den passenden Wagenpositionen. Ein Zug aus dem Pool fährt pro Auftrag zu genau einem dieser Ziele. Bei gleicher Priorität vergleicht PST die mögliche Gesamtladung in Stapeln. Bei Gleichstand bevorzugt es mehr Artikelpositionen und danach mehr freie Plätze. Feste Linien behalten ihren Fahrplan. Ware auf allen zugeordneten Entladeseiten zählt bei der Berechnung des gemeinsamen Bedarfs mit.
+
+**Ziel gewechselt** erscheint unter **/pst → Züge**, wenn der Zug zu einer anderen Entladestation fährt. PST prüft unterwegs etwa alle fünf Sekunden, ob eine andere freie Plattform im selben Schienennetz mehr leere Plätze hat. Die gesamte gebuchte Ladung muss dort unter denselben Lagerregeln an denselben Wagenpositionen Platz haben. Verbinde alle Alternativen so, dass der Zug sie aus seiner Fahrtrichtung erreichen kann.
+
+Ein Poolzug mit Stückgut darf das Ziel auf dem Weg zum Werk und nach dem Beladen je einmal wechseln. Passt die Ladung später nicht mehr hinein, kann er erneut ausweichen. Während des Andockens, bei manueller Steuerung, bei einem festen Fahrplan oder bei Tankladungen bleibt das Ziel unverändert.
+
+### Getrennte Gruppen mit eigener Priorität
+
 1. **Die Position bestimmt den Wagen**  
    Zähle ab der Lok. Auf Platz 1 steht eine Leerplattform, auf Platz 2 die PTC-Frachtplattform für Beton. Verwende am Werk und an jedem Ziel die gleiche Anordnung. Der Zug braucht zwei Wagen.
 2. **Jedes Ziel erhält eine Gruppe**  
@@ -153,7 +227,7 @@ Die Bilder zeigen die englische Oberfläche. Gruppennamen kannst du frei wählen
 4. **Weiterleiten, wenn das Lager voll ist**  
    Beispiel für Rahmen am rechten Band. Wähle A → Rechts, oben „Überlauf“ und bei „Am Ziel“ → Mitte. Schliesse das mittlere Band an. Klicke „Filter speichern“. Bei einem neuen Splitter wähle „Steuerung aktivieren“.
 5. **Stau vor dem Ziel**  
-   Die unteren Filter gelten während der Belieferung. „Überlauf“ hilft bei Stau. „Andere“ nimmt Artikel ohne eigenen Filter, „Beliebig“ alle und „Zu“ keinen. Der Splitter prüft Ziel, Platz und gebuchte Ware unabhängig von der 50-%-Schwelle.
+   Die unteren Filter gelten während der Belieferung. „Überlauf“ hilft bei Stau. „Andere“ nimmt Artikel ohne eigenen Filter, „Beliebig“ alle und „Zu“ keinen. Im Modus **Bis zum Ziel** prüft der Splitter Ziel, Platz und gebuchte Ware unabhängig von der 50-%-Schwelle. **Nur bei Auftrag** öffnet den Ausgang zum Merger nur bei offenem Bedarf. Ware auf dem Band kann noch nachlaufen.
 6. **Zuerst A, dann B, dann Überlauf**  
    Bei „2 Lager“ zeigt B nur andere Gruppen für denselben Artikel. Ein eindeutiges B ist vorausgewählt. Klicke auf eine Karte, um die Auswahl zu ändern. Prüfe die Bänder und lass beide Zusatzfilter auf „Zu“. Der dritte Ausgang dient als Überlauf.
 

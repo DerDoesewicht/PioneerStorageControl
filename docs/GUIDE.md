@@ -1,13 +1,18 @@
-# Pioneer Storage Control 1.0.0 · Guide
+# Pioneer Storage Control 1.1.7 · Guide
 
 [Overview](../README.md) · [Deutsch](GUIDE.de.md)
 
-The screenshots use the English interface. You choose your own group names. Select any image to view it at full size.
+**1.1.7 Beta** · Back up your save before updating. Install PST 1.1.7 on all clients and the server. You need Satisfactory CL 520140 or later, SML `^3.12.1` and [Pioneer Train Control 1.6.4](https://github.com/DerDoesewicht/PioneerTrainControl).
+
+The mixed freight example uses the German PTC interface. The other screenshots show PST 1.0.0 in English. The text covers newer controls.
 
 - [Quick start](#pst-start)
 - [Storage & groups](#pst-stock)
 - [Reordering](#pst-rules)
+- [Container capacity and empty containers](#pst-capacity)
 - [First train trip](#pst-train)
+- [Set up mixed freight](#pst-mixed)
+- [When a train waits with a partial load](#pst-departure)
 - [Standby station](#pst-standby)
 - [Three warehouses](#pst-stations)
 - [Smart splitter](#pst-splitter)
@@ -85,6 +90,28 @@ The screenshots use the English interface. You choose your own group names. Sele
 
 *Groups & rules shows quantities, targets and alerts for concrete, computers and iron parts.*
 
+<a name="pst-capacity"></a>
+
+## Container capacity and empty containers
+
+Open **/pst → Groups & rules → Edit**. Choose **Fixed target** to keep the same target as you add containers. **Container capacity** calculates a target from the matching containers in that group. Existing fixed targets stay in place until you switch modes and save.
+
+If **Beton** holds 612 Concrete and **Beton 2** and **Beton 3** are empty, PST counts all three containers in the same group. With 24 + 48 + 48 slots holding 500 each, **Groups & rules** shows a **60,000** target and a **30,000** threshold. The empty containers still hold zero items. Labels can be in another language. Existing containers stay registered.
+
+PST checks current contents first and remembers the last single product. For an unassigned empty container, PST compares names within its group, ignoring a final space and number. Conflicting products leave the match unresolved. Automatic matches update after renaming or moving a container.
+
+For a saved rule, open **Edit → Container capacity → Assign empty containers**. Select available containers by ID, name, slots and position. Choose **Back to rule**, check the preview and select **Save changes**. To change a previous assignment, open **Stock → Details** on the empty container and select its item. Platform slots and containers from other groups stay excluded.
+
+| Concrete in storage | Already booked | New order with an empty unloading platform |
+| ---: | ---: | --- |
+| 30,000 | 0 | Exactly 50%. No new order starts. |
+| 29,999 | 0 | 30,001 units to reach the target |
+| 24,429 | 1,075 | Another 34,496 units to reach the target |
+
+**During a trip** you can change the target, mode, reserve and priority. A booking remains in place even if the delivery will exceed a lower target. Wait for delivery before deleting the rule or switching to an incompatible role.
+
+Goods on linked PTC unloading platforms cover demand. Platform slots, the Dimensional Depot and items on belts do not increase container capacity. Mixed containers are excluded from capacity mode.
+
 <a name="pst-train"></a>
 
 ## First train trip
@@ -105,6 +132,43 @@ The screenshots use the English interface. You choose your own group names. Sele
 ![Select Join pool to enrol a train with no timetable.](images/1.0.0/join-pool.png)
 
 *Select Join pool to enrol a train with no timetable.*
+
+<a name="pst-mixed"></a>
+
+## Set up mixed freight
+
+1. Create one rule each for iron plates, iron rods and screws in **Central**. Set **Refill to** for each item. Orders open below half the target and stay active until the target is reached.
+2. Install a regular smart splitter on each of the three production belts. Use **Ctrl + right-click**, choose **1 warehouse**, **Central** and the corresponding item. Choose **On order only**. Route **Port A** to a shared merger. Choose **Stop belt** or a connected **Overflow**. Set spare filters to **Off** to keep the route to the merger exclusive.
+3. Connect the merger to the PTC freight platform input. Choose **Ctrl + right-click → Load → Select multiple rules → From stock rules**. Pick all three items from Central and choose **Save loading**. PST creates missing production rules with zero reserve. The default source group for a new platform is **Production**. Registered sides keep their original group. Use **Existing sources** to pick your own production rules.
+4. At the same wagon position at the receiving station choose **Unload → Select multiple rules**, select the three warehouse rules and choose **Save unloading**. Use **E** to configure a separate smart splitter after the platform. Route plates left, rods straight and screws right to their containers. Add an overflow path if a full output could block the belt.
+5. Add an empty train to the pool in **/pst → Trains**. Trains already enrolled can start automatically. A shared trip needs the same pair of stations and the same wagon position. **Trains** lists each item separately under the same wagon number, such as **W1**.
+
+**What fits in the car?** The warehouse orders 200 plates, 90 rods and 50 screws. The factory has 180 plates and 30 rods ready. The train can carry these together. The remaining 20 plates, 60 rods and 50 screws stay open for a later trip.
+
+![Three loading targets for wagon 01 in PTC. The second stop is Lager 4.](images/1.1.7/mixed-freight.webp)
+
+*Another trip to Lager 4. The still-empty car has loading targets of 4,200 copper sheets, 1,601 steel pipes and 117 encased industrial beams. PST creates the item targets for both stops automatically.*
+
+**Up to 16 item types** share the stack slots in a freight car. You can select one group per item on each platform side. On the approach to pickup, PST checks for newly available items while the pool train is empty. Docking locks the selection for this stop. A tank car carries one fluid at a time.
+
+**Existing saves** · Group mode and splitter settings are preserved by default. When switching an existing side to a list, matching group rules start selected. Use **Clear selection** to start over. An empty saved list pauses that side. **Restore group mode** re-enables automatic group routing. Wait until active deliveries finish before changing a reserved side. Back up your save before testing.
+
+<a name="pst-departure"></a>
+
+## When a train waits with a partial load
+
+Keep the train in the pool and leave self-driving on. In **/pst → Trains**, “Check in … s” shows when PST will check for departure. The 30 seconds of game time start when PST detects a partial load. More cargo or reloading the save restarts the countdown. An empty train cannot depart under this partial-load rule.
+
+- **Transfer in progress** means a car is loading, unloading or awaiting a pending transfer. PST checks again once the platform returns to an idle phase.
+- **Checking PTC stop** means the loading stop is unconfirmed. PST automatically tries to reconnect the actual stop to the saved trip.
+- **Retrying release** means PTC has not confirmed departure. PST retries after five seconds and keeps the reservations in place.
+- **Departure requested** means PTC has initiated departure. The amount unloaded at the destination counts towards delivery.
+
+**Example** · The car has 38 encased industrial beams on board. None of the 115 requested steel beams are available. Steel pipes are a separate item. Once the train can depart, it delivers the 38 encased beams. The missing steel beams stay on order.
+
+**Missing items** · The **Trains** tab shows loading stock for each booked item and up to four additional products with reasons for their exclusion. Check open orders, the factory reserve, the rules at both stops and room at the destination. Products arriving after docking can join the next trip.
+
+If PTC loses the stop confirmation after a save reload, PST checks the train, cargo, timetable and both PTC rules. Keep self-driving on and leave the driver's seat empty. Normally, the stop releases automatically.
 
 <a name="pst-standby"></a>
 
@@ -131,6 +195,16 @@ The screenshots use the English interface. You choose your own group names. Sele
 
 ## Three warehouses
 
+### One warehouse with several unloading stations
+
+Register each **unloading side** with the same warehouse rules at the matching wagon positions. A pool train serves one destination per trip. At equal priority PST compares the cargo that fits, measured in stack equivalents. Ties favour more item entries and then more free slots. Fixed routes keep their timetable. Stock on all assigned unloading sides counts towards the shared demand.
+
+**Destination changed** in **/pst → Trains** identifies a new unloading station. About every five seconds PST checks for free platforms with more empty slots on the same rail network. The full booking must fit under the same warehouse rules at the same car positions. Make sure your tracks and signals allow the train to reach every alternative from its direction of travel.
+
+A dry freight pool train may switch once on the way to pickup and once after loading. If the load no longer fits, it can divert again. Docking, manual control, fixed routes and tank trips keep the current destination.
+
+### Separate groups with individual priorities
+
 1. **Position determines the wagon**  
    Count from the locomotive. Put an empty platform in position 1 and a PTC freight platform for concrete in position 2. Use the same arrangement at the factory and every destination. The train needs two wagons.
 2. **Give each destination a group**  
@@ -153,7 +227,7 @@ The screenshots use the English interface. You choose your own group names. Sele
 4. **Keep moving when full**  
    For frames on the right belt, select A → Right, then “Overflow” at the top and “At target” → Center. Connect the center belt. Choose “Save filters”. For a new splitter choose “Enable control”.
 5. **A jam before the target**  
-   The lower filters apply during delivery. Overflow handles a jam. Other takes items without their own filter, Any accepts everything and Off blocks the port. The splitter checks target, room and booked stock independently of the 50% reorder point.
+   The lower filters apply during delivery. Overflow handles a jam. Other takes items without their own filter, Any accepts everything and Off blocks the port. In **Up to target** mode the splitter checks the target, free space and booked stock independently of the 50% reorder point. **On order only** opens the path to the merger while demand is uncovered. Items already on the belt can still arrive.
 6. **A first, then B, then overflow**  
    With “2 warehouses”, B only offers other groups for the same item. A unique match is selected automatically. Click a card to change it. Check the belts and keep both spare filters Off for strict priority. The third output handles overflow.
 
